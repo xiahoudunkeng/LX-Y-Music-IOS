@@ -23,6 +23,7 @@ import { getDefaultDownloadPath } from '@/utils/downloadPath'
 import { updateSetting } from '@/core/common'
 import { getDownloadTasks, saveDownloadTasks } from '@/utils/data/download'
 import downloadActions from '@/store/download/action'
+import { setPlaybackLiveActivityEnabled } from '@/utils/nativeModules/playbackActivity'
 
 let isFirstPush = true
 const handlePushedHomeScreen = async() => {
@@ -56,6 +57,7 @@ export default async() => {
   bootLog('Font size changed.')
   const setting = await initSetting()
   bootLog('Setting inited.')
+  await setPlaybackLiveActivityEnabled(setting['player.liveActivityEnabled']).catch(() => {})
   // console.log(setting)
 
   await initTheme(setting)

@@ -9,7 +9,10 @@ import {
   uncollectMusic,
 } from '@/core/player/player'
 
+import { requestOpenPlayer } from './openPlayer'
+
 export type PlayerAction =
+  | 'open'
   | 'play'
   | 'pause'
   | 'skipNext'
@@ -19,8 +22,11 @@ export type PlayerAction =
   | 'uncollect'
   | 'dislike'
 
-export const handlePlayerAction = async (action: PlayerAction) => {
+export const handlePlayerAction = async(action: PlayerAction) => {
   switch (action) {
+    case 'open':
+      requestOpenPlayer()
+      break
     case 'play':
       play()
       break

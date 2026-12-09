@@ -46,7 +46,8 @@ export default () => {
     void syncNowPlayingState('pause')
   }
   const handleStop = () => {
-    if (!buttons.play) return
+    // A stop after a pause must still publish the stopped state and end the
+    // playback activity. The play button is already false in that case.
     buttons.play = false
     setButtons()
     void syncNowPlayingState('stop')

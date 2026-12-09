@@ -19,6 +19,7 @@ import IsEnableFailureStrategy from './IsEnableFailureStrategy'
 import FailureStrategy from './FailureStrategy'
 import IsAutoPlayOnReturn from './IsAutoPlayOnReturn'
 import { useI18n } from '@/lang'
+import PlaybackLiveActivity from './PlaybackLiveActivity'
 
 export default memo(() => {
   const t = useI18n()
@@ -27,6 +28,7 @@ export default memo(() => {
     <Section title={t('setting_player')} sectionId="setting_player">
       <IsSavePlayTime />
       <IsAutoPlayOnReturn />
+      <PlaybackLiveActivity />
       <IsSwipeToShowPlaylist />
       <IsAutoCleanPlayedList />
       <IsHandleAudioFocus />

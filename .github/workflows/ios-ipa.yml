@@ -5,6 +5,7 @@ on:
     branches:
       - master
       - ios-adaptation
+      - codex/now-playing-live-activity
     tags:
       - 'v*'
   workflow_dispatch:
@@ -26,6 +27,7 @@ jobs:
       IOS_P12_BASE64: ${{ secrets.IOS_P12_BASE64 }}
       IOS_P12_PASSWORD: ${{ secrets.IOS_P12_PASSWORD }}
       IOS_MOBILEPROVISION_BASE64: ${{ secrets.IOS_MOBILEPROVISION_BASE64 }}
+      IOS_ACTIVITY_MOBILEPROVISION_BASE64: ${{ secrets.IOS_ACTIVITY_MOBILEPROVISION_BASE64 }}
       IOS_TEAM_ID: ${{ secrets.IOS_TEAM_ID }}
       IOS_BUNDLE_IDENTIFIER_SECRET: ${{ secrets.IOS_BUNDLE_IDENTIFIER }}
       IOS_EXPORT_METHOD_SECRET: ${{ secrets.IOS_EXPORT_METHOD }}
@@ -74,7 +76,7 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$DERIVED_DATA_PATH" \
-            PRODUCT_BUNDLE_IDENTIFIER="$IOS_BUNDLE_IDENTIFIER" \
+            LX_APP_BUNDLE_IDENTIFIER="$IOS_BUNDLE_IDENTIFIER" \
             MARKETING_VERSION="$PACKAGE_VERSION" \
             CURRENT_PROJECT_VERSION="$PACKAGE_VERSION_CODE" \
             CODE_SIGNING_ALLOWED=NO \
@@ -95,6 +97,13 @@ jobs:
           name: xcodebuild-log
           path: build/xcodebuild.log
           if-no-files-found: ignore
+
+      - name: Verify embedded playback activity
+        shell: bash
+        run: |
+          APP_PATH="$(find "$DERIVED_DATA_PATH/Build/Products/Release-iphoneos" -maxdepth 1 -name '*.app' -print -quit)"
+          test -n "$APP_PATH"
+          python3 scripts/verify-ios-playback-bundle.py "$APP_PATH"
 
       - name: Package unsigned IPA
         shell: bash
@@ -141,7 +150,7 @@ jobs:
             --title "v${PACKAGE_VERSION}" --prerelease=false || true
 
       - name: Install signing certificate
-        if: ${{ env.IOS_P12_BASE64 != '' && env.IOS_P12_PASSWORD != '' && env.IOS_MOBILEPROVISION_BASE64 != '' && env.IOS_TEAM_ID != '' }}
+        if: ${{ env.IOS_P12_BASE64 != '' && env.IOS_P12_PASSWORD != '' && env.IOS_MOBILEPROVISION_BASE64 != '' && env.IOS_ACTIVITY_MOBILEPROVISION_BASE64 != '' && env.IOS_TEAM_ID != '' }}
         shell: bash
         run: |
           KEYCHAIN_PATH="$RUNNER_TEMP/ios-build.keychain-db"
@@ -158,13 +167,22 @@ jobs:
           security list-keychains -d user -s "$KEYCHAIN_PATH" login.keychain-db
           security find-identity -v -p codesigning "$KEYCHAIN_PATH"
 
-          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
-          security cms -D -i "$PROFILE_PATH" > "$RUNNER_TEMP/profile.plist"
-          PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' "$RUNNER_TEMP/profile.plist")
-          cp "$PROFILE_PATH" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+          echo "$IOS_ACTIVITY_MOBILEPROVISION_BASE64" | base64 --decode > "$RUNNER_TEMP/activity.mobileprovision"
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          for KIND in APP ACTIVITY; do
+            if [ "$KIND" = APP ]; then SOURCE="$PROFILE_PATH"; else SOURCE="$RUNNER_TEMP/activity.mobileprovision"; fi
+            PLIST_PATH="$RUNNER_TEMP/profile-$KIND.plist"
+            security cms -D -i "$SOURCE" > "$PLIST_PATH"
+            PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print UUID' "$PLIST_PATH")
+            cp "$SOURCE" "$HOME/Library/MobileDevice/Provisioning Profiles/$PROFILE_UUID.mobileprovision"
+            echo "LX_${KIND}_PROFILE_UUID=$PROFILE_UUID" >> "$GITHUB_ENV"
+          done
+          SIGNING_IDENTITY=$(security find-identity -v -p codesigning "$KEYCHAIN_PATH" | awk '/"/ {print $2; exit}')
+          test -n "$SIGNING_IDENTITY"
+          echo "LX_SIGNING_IDENTITY=$SIGNING_IDENTITY" >> "$GITHUB_ENV"
 
       - name: Archive signed app
-        if: ${{ env.IOS_P12_BASE64 != '' && env.IOS_P12_PASSWORD != '' && env.IOS_MOBILEPROVISION_BASE64 != '' && env.IOS_TEAM_ID != '' }}
+        if: ${{ env.IOS_P12_BASE64 != '' && env.IOS_P12_PASSWORD != '' && env.IOS_MOBILEPROVISION_BASE64 != '' && env.IOS_ACTIVITY_MOBILEPROVISION_BASE64 != '' && env.IOS_TEAM_ID != '' }}
         shell: bash
         run: |
           BUNDLE_IDENTIFIER="${IOS_BUNDLE_IDENTIFIER_SECRET:-com.LX-YMusic.shuhao}"
@@ -175,16 +193,21 @@ jobs:
             -destination 'generic/platform=iOS' \
             -archivePath "$ARCHIVE_PATH" \
             DEVELOPMENT_TEAM="$IOS_TEAM_ID" \
-            PRODUCT_BUNDLE_IDENTIFIER="$BUNDLE_IDENTIFIER" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="$LX_SIGNING_IDENTITY" \
+            LX_APP_PROVISIONING_PROFILE="$LX_APP_PROFILE_UUID" \
+            LX_ACTIVITY_PROVISIONING_PROFILE="$LX_ACTIVITY_PROFILE_UUID" \
+            LX_APP_BUNDLE_IDENTIFIER="$BUNDLE_IDENTIFIER" \
             MARKETING_VERSION="$PACKAGE_VERSION" \
             CURRENT_PROJECT_VERSION="$PACKAGE_VERSION_CODE" \
             clean archive
 
       - name: Export signed IPA
-        if: ${{ env.IOS_P12_BASE64 != '' && env.IOS_P12_PASSWORD != '' && env.IOS_MOBILEPROVISION_BASE64 != '' && env.IOS_TEAM_ID != '' }}
+        if: ${{ env.IOS_P12_BASE64 != '' && env.IOS_P12_PASSWORD != '' && env.IOS_MOBILEPROVISION_BASE64 != '' && env.IOS_ACTIVITY_MOBILEPROVISION_BASE64 != '' && env.IOS_TEAM_ID != '' }}
         shell: bash
         run: |
           EXPORT_METHOD="${IOS_EXPORT_METHOD_SECRET:-ad-hoc}"
+          BUNDLE_IDENTIFIER="${IOS_BUNDLE_IDENTIFIER_SECRET:-com.LX-YMusic.shuhao}"
           cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
           <?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -193,7 +216,12 @@ jobs:
             <key>method</key>
             <string>${EXPORT_METHOD}</string>
             <key>signingStyle</key>
-            <string>automatic</string>
+            <string>manual</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>${BUNDLE_IDENTIFIER}</key><string>${LX_APP_PROFILE_UUID}</string>
+              <key>${BUNDLE_IDENTIFIER}.PlaybackActivity</key><string>${LX_ACTIVITY_PROFILE_UUID}</string>
+            </dict>
             <key>stripSwiftSymbols</key>
             <true/>
             <key>teamID</key>
@@ -216,7 +244,7 @@ jobs:
           cp "$IPA_PATH" "build/LX-Y Music-v${PACKAGE_VERSION}-ios-signed.ipa"
 
       - name: Upload signed IPA artifact
-        if: ${{ env.IOS_P12_BASE64 != '' && env.IOS_P12_PASSWORD != '' && env.IOS_MOBILEPROVISION_BASE64 != '' && env.IOS_TEAM_ID != '' }}
+        if: ${{ env.IOS_P12_BASE64 != '' && env.IOS_P12_PASSWORD != '' && env.IOS_MOBILEPROVISION_BASE64 != '' && env.IOS_ACTIVITY_MOBILEPROVISION_BASE64 != '' && env.IOS_TEAM_ID != '' }}
         uses: actions/upload-artifact@v4
         with:
           name: ios-ipa-LX-Y-Music-v${{ env.PACKAGE_VERSION }}-signed

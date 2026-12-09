@@ -4,6 +4,8 @@
 #import <React/RCTBridgeModule.h>
 #import <React/RCTBundleURLProvider.h>
 #import <React/RCTEventEmitter.h>
+#import <React/RCTLinkingManager.h>
+#import "LxMusicMobile-Swift.h"
 #import <ReactNativeNavigation/ReactNativeNavigation.h>
 #import <Security/Security.h>
 #import <AVFoundation/AVFoundation.h>
@@ -502,6 +504,15 @@ static id LXTrackPlayerLifecycleObserver = nil;
 static id LXNowPlayingApplicationObserver = nil;
 static NSString * const LXRemoteCommandNotificationName = @"LXRemoteCommand";
 static BOOL LXRemoteCommandHandlersInstalled = NO;
+static NSString *LXLastPlaybackLaunch = @"none";
+static NSString *LXPendingPlaybackActivityURL = nil;
+static NSDate *LXLastForegroundDate = nil;
+static NSUInteger LXRemoteCommandCount = 0;
+
+static BOOL LXIsPlaybackActivityURL(NSURL *url) {
+  return [url.scheme.lowercaseString isEqualToString:@"lxymusic"] &&
+    [url.host.lowercaseString isEqualToString:@"player"] && [url.path isEqualToString:@"/open"];
+}
 
 static void LXBeginReceivingRemoteControlEvents(void);
 static void LXEndReceivingRemoteControlEvents(void);
@@ -509,6 +520,7 @@ static void LXEndReceivingRemoteControlEvents(void);
 static void LXPostRemoteCommandNotification(NSString *command, NSDictionary *extra) {
   NSMutableDictionary *userInfo = [NSMutableDictionary dictionaryWithDictionary:extra ?: @{}];
   if (command.length) userInfo[@"command"] = command;
+  LXRemoteCommandCount += 1;
   [[NSNotificationCenter defaultCenter] postNotificationName:LXRemoteCommandNotificationName object:nil userInfo:userInfo];
 }
 
@@ -589,6 +601,9 @@ static void LXApplyNowPlayingInfo(void) {
     center.playbackState = LXNowPlayingState;
   }
   LXSyncRemoteCommandAvailability();
+  [[LXLiveActivityController shared] updateWithNowPlayingInfo:LXNowPlayingInfoCache
+                                                 isPlaying:LXNowPlayingState == MPNowPlayingPlaybackStatePlaying
+                                                 isStopped:LXNowPlayingState == MPNowPlayingPlaybackStateStopped];
 }
 
 static void LXBeginReceivingRemoteControlEvents(void) {
@@ -709,6 +724,7 @@ static void LXSetNowPlayingPlaybackState(MPNowPlayingPlaybackState state, NSDict
 }
 
 static void LXClearNowPlayingInfo(void) {
+  [[LXLiveActivityController shared] clearPlayback];
   LXCancelNowPlayingArtworkTask();
   LXNowPlayingArtworkRequestId += 1;
   LXNowPlayingArtworkPath = nil;
@@ -747,6 +763,7 @@ static void LXRegisterTrackPlayerLifecycleObserver(void) {
 
   if (LXNowPlayingApplicationObserver == nil) {
     LXNowPlayingApplicationObserver = [[NSNotificationCenter defaultCenter] addObserverForName:UIApplicationDidBecomeActiveNotification object:nil queue:[NSOperationQueue mainQueue] usingBlock:^(NSNotification * _Nonnull note) {
+      LXLastForegroundDate = [NSDate date];
       if (LXNowPlayingInfoCache.count == 0) return;
       // iOS 27 Beta 7 可能在应用切换/控制中心展开后丢弃当前媒体会话；
       // 重新提交缓存并同步状态可让控制中心恢复歌曲信息和播放按钮。
@@ -4576,8 +4593,71 @@ RCT_REMAP_METHOD(pauseNowPlaying, pauseNowPlaying:(NSDictionary *)options resolv
 
 RCT_REMAP_METHOD(stopNowPlaying, stopNowPlaying:(NSDictionary *)options resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
   dispatch_async(dispatch_get_main_queue(), ^{
+    [[LXLiveActivityController shared] stopPlayback];
     LXSetNowPlayingPlaybackState(MPNowPlayingPlaybackStateStopped, options);
     resolve(nil);
+  });
+}
+
+RCT_REMAP_METHOD(setPlaybackLiveActivityEnabled, setPlaybackLiveActivityEnabled:(BOOL)enabled resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [[LXLiveActivityController shared] setEnabled:enabled];
+    LXApplyNowPlayingInfo();
+    resolve(nil);
+  });
+}
+
+RCT_REMAP_METHOD(beginPlaybackActivityTransition, beginPlaybackActivityTransitionWithResolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [[LXLiveActivityController shared] beginPlaybackTransition];
+    resolve(nil);
+  });
+}
+
+RCT_REMAP_METHOD(endPlaybackActivityTransition, endPlaybackActivityTransition:(BOOL)completed resolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  dispatch_async(dispatch_get_main_queue(), ^{
+    [[LXLiveActivityController shared] endPlaybackTransition:completed];
+    resolve(nil);
+  });
+}
+
+RCT_REMAP_METHOD(getPlaybackIntegrationStatus, getPlaybackIntegrationStatusWithResolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  dispatch_async(dispatch_get_main_queue(), ^{
+    NSDictionary *info = [MPNowPlayingInfoCenter defaultCenter].nowPlayingInfo ?: @{};
+    MPRemoteCommandCenter *commands = [MPRemoteCommandCenter sharedCommandCenter];
+    resolve(@{
+      @"bundleIdentifier": NSBundle.mainBundle.bundleIdentifier ?: @"",
+      @"hasTitle": @([info[MPMediaItemPropertyTitle] isKindOfClass:[NSString class]] && [info[MPMediaItemPropertyTitle] length] > 0),
+      @"hasArtwork": @(info[MPMediaItemPropertyArtwork] != nil),
+      @"playbackState": @(LXNowPlayingState),
+      @"playbackRate": info[MPNowPlayingInfoPropertyPlaybackRate] ?: @0,
+      @"elapsedTime": info[MPNowPlayingInfoPropertyElapsedPlaybackTime] ?: @0,
+      @"duration": info[MPMediaItemPropertyPlaybackDuration] ?: @0,
+      @"audioCategory": AVAudioSession.sharedInstance.category ?: @"",
+      @"audioMode": AVAudioSession.sharedInstance.mode ?: @"",
+      @"audioOtherAudioPlaying": @(AVAudioSession.sharedInstance.otherAudioPlaying),
+      @"audioOutputCount": @(AVAudioSession.sharedInstance.currentRoute.outputs.count),
+      @"appSupportsLiveActivities": @([NSBundle.mainBundle.infoDictionary[@"NSSupportsLiveActivities"] boolValue]),
+      @"playbackExtensionPresent": @([NSBundle.mainBundle URLForResource:@"PlaybackActivity" withExtension:@"appex" subdirectory:@"PlugIns"] != nil),
+      @"playCommandEnabled": @(commands.playCommand.enabled),
+      @"pauseCommandEnabled": @(commands.pauseCommand.enabled),
+      @"toggleCommandEnabled": @(commands.togglePlayPauseCommand.enabled),
+      @"nextCommandEnabled": @(commands.nextTrackCommand.enabled),
+      @"previousCommandEnabled": @(commands.previousTrackCommand.enabled),
+      @"seekCommandEnabled": @(commands.changePlaybackPositionCommand.enabled),
+      @"remoteCommandCount": @(LXRemoteCommandCount),
+      @"applicationState": @(UIApplication.sharedApplication.applicationState),
+      @"lastForegroundTime": LXLastForegroundDate ? @([LXLastForegroundDate timeIntervalSince1970]) : @0,
+      @"lastPlaybackLaunch": LXLastPlaybackLaunch,
+      @"liveActivity": [[LXLiveActivityController shared] diagnostics],
+    });
+  });
+}
+
+RCT_REMAP_METHOD(consumePlaybackActivityURL, consumePlaybackActivityURLWithResolver:(RCTPromiseResolveBlock)resolve rejecter:(RCTPromiseRejectBlock)reject) {
+  dispatch_async(dispatch_get_main_queue(), ^{
+    resolve(LXPendingPlaybackActivityURL ?: (id)kCFNull);
+    LXPendingPlaybackActivityURL = nil;
   });
 }
 
@@ -4787,6 +4867,12 @@ RCT_REMAP_METHOD(sha1, sha1:(NSString *)input resolver:(RCTPromiseResolveBlock)r
 - (BOOL)application:(UIApplication *)application didFinishLaunchingWithOptions:(NSDictionary *)launchOptions
 {
   LXRegisterTrackPlayerLifecycleObserver();
+  [[LXLiveActivityController shared] start];
+  LXLastForegroundDate = [NSDate date];
+  if (LXIsPlaybackActivityURL(launchOptions[UIApplicationLaunchOptionsURLKey])) {
+    LXLastPlaybackLaunch = @"live-activity-cold-launch-url";
+    LXPendingPlaybackActivityURL = @"lxmusic://player/open";
+  }
   RCTBridge *bridge = [[RCTBridge alloc] initWithDelegate:self launchOptions:launchOptions];
   [ReactNativeNavigation bootstrapWithBridge:bridge];
   self.initialProps = @{};
@@ -4810,6 +4896,31 @@ RCT_REMAP_METHOD(sha1, sha1:(NSString *)input resolver:(RCTPromiseResolveBlock)r
 #else
   return [[NSBundle mainBundle] URLForResource:@"main" withExtension:@"jsbundle"];
 #endif
+}
+
+
+- (BOOL)application:(UIApplication *)application openURL:(NSURL *)url options:(NSDictionary<UIApplicationOpenURLOptionsKey, id> *)options
+{
+  BOOL playbackActivity = LXIsPlaybackActivityURL(url);
+  if (playbackActivity) {
+    LXLastPlaybackLaunch = @"live-activity-url";
+    LXPendingPlaybackActivityURL = @"lxmusic://player/open";
+  } else {
+    LXLastPlaybackLaunch = @"other-url";
+  }
+  return [RCTLinkingManager application:application openURL:url options:options];
+}
+
+- (BOOL)application:(UIApplication *)application continueUserActivity:(NSUserActivity *)userActivity restorationHandler:(void (^)(NSArray<id<UIUserActivityRestoring>> * _Nullable restorableObjects))restorationHandler
+{
+  if ([[LXLiveActivityController shared] isPlaybackUserActivity:userActivity]) {
+    LXLastPlaybackLaunch = @"live-activity-user-activity";
+    LXPendingPlaybackActivityURL = @"lxmusic://player/open";
+    return [RCTLinkingManager application:application
+                                 openURL:[NSURL URLWithString:LXPendingPlaybackActivityURL]
+                                 options:@{}];
+  }
+  return [RCTLinkingManager application:application continueUserActivity:userActivity restorationHandler:restorationHandler];
 }
 
 @end
