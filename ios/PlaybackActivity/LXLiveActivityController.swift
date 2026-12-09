@@ -8,8 +8,8 @@ import WidgetKit
 // sole owner of AVAudioSession and MPRemoteCommandCenter.
 @MainActor
 @objc(LXLiveActivityController)
-final class LXLiveActivityController: NSObject {
-    @objc static let shared = LXLiveActivityController()
+public final class LXLiveActivityController: NSObject {
+    @objc public static let shared = LXLiveActivityController()
     private var storedSession: AnyObject?
 
     @available(iOS 16.2, *)
@@ -20,44 +20,44 @@ final class LXLiveActivityController: NSObject {
         return created
     }
 
-    @objc func start() {
+    @objc public func start() {
         if #available(iOS 16.2, *) { session.setEnabled(false) }
     }
 
     @objc(updateWithNowPlayingInfo:isPlaying:isStopped:)
-    func update(nowPlayingInfo: NSDictionary?, isPlaying: Bool, isStopped: Bool) {
+    public func update(nowPlayingInfo: NSDictionary?, isPlaying: Bool, isStopped: Bool) {
         guard #available(iOS 16.2, *) else { return }
         let title = nowPlayingInfo?[MPMediaItemPropertyTitle] as? String ?? ""
         let subtitle = nowPlayingInfo?[MPMediaItemPropertyArtist] as? String ?? ""
         session.submit(title: title, subtitle: subtitle, isPlaying: isPlaying, isStopped: isStopped)
     }
 
-    @objc func beginPlaybackTransition() {
+    @objc public func beginPlaybackTransition() {
         if #available(iOS 16.2, *) { session.beginPlaybackTransition() }
     }
 
-    @objc func endPlaybackTransition(_ completed: Bool) {
+    @objc public func endPlaybackTransition(_ completed: Bool) {
         if #available(iOS 16.2, *) { session.endPlaybackTransition(completed) }
     }
 
-    @objc func clearPlayback() {
+    @objc public func clearPlayback() {
         if #available(iOS 16.2, *) { session.clearPlayback() }
     }
 
-    @objc func stopPlayback() {
+    @objc public func stopPlayback() {
         if #available(iOS 16.2, *) { session.stopPlayback() }
     }
 
-    @objc func setEnabled(_ enabled: Bool) {
+    @objc public func setEnabled(_ enabled: Bool) {
         if #available(iOS 16.2, *) { session.setEnabled(enabled) }
     }
 
-    @objc func isPlaybackUserActivity(_ userActivity: NSUserActivity) -> Bool {
+    @objc public func isPlaybackUserActivity(_ userActivity: NSUserActivity) -> Bool {
         if #available(iOS 16.2, *) { return userActivity.activityType == NSUserActivityTypeLiveActivity }
         return false
     }
 
-    @objc func diagnostics() -> NSDictionary {
+    @objc public func diagnostics() -> NSDictionary {
         if #available(iOS 16.2, *) { return session.diagnostics() }
         return ["supported": false, "status": "requires-iOS-16.2"]
     }
