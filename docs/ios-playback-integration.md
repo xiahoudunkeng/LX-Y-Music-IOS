@@ -16,6 +16,8 @@
 
 Windows 本地验证不代替 Xcode 编译。GitHub Actions 的 Build iOS IPA 工作流可产出未签名 IPA，随后使用 LCSign 签名安装。
 
+工作流使用 macos-15（macos-14 已于 2026-11-02 退役）。
+
 功能分支 codex/now-playing-live-activity 的 push 会触发构建，只上传 Actions artifact。工作流现有 master/tag 的发布条件保持原样，功能分支不会发布 Release。
 
 主 App 默认 Bundle ID：com.LX-YMusic.shuhao。
