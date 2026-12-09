@@ -1,5 +1,6 @@
 import TrackPlayer, { State } from 'react-native-track-player'
 import { Platform } from 'react-native'
+import { withPlaybackActivityTransition } from '@/utils/nativeModules/playbackActivity'
 import { updateOptions, setVolume, setPlaybackRate, migratePlayerCache, destroy as destroyPlayer, getPosition } from './utils'
 import { getCurrentTrack, restoreTrack, updateMetaData } from './playList'
 import { isNativeFlacActive, restoreNativeFlacPlayback, snapshotNativeFlacPlayback } from './nativeFlac'
@@ -96,7 +97,8 @@ const reloadConfig = async() => {
     await restoreTrack(track, position, currentState == State.Playing)
   }
 
-  reconfigurePromise = reconfigurePromise.then(run, run)
+  const transition = async() => withPlaybackActivityTransition(run)
+  reconfigurePromise = reconfigurePromise.then(transition, transition)
   return reconfigurePromise
 }
 

@@ -13,6 +13,7 @@ declare global {
       // 允许任意字符串键索引（值为 any），清除历史既有类型错误且不引入新报错；
       // 已显式声明的键仍保留精确类型。
       [key: string]: any
+      'player.liveActivityEnabled': boolean
       version: string
       'version.autoCheckUpdate': boolean
 

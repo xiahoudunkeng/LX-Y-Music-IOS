@@ -18,6 +18,11 @@
 		13B07FC11A68108700A75B9A /* main.m in Sources */ = {isa = PBXBuildFile; fileRef = 13B07FB71A68108700A75B9A /* main.m */; };
 		7699B88040F8A987B510C191 /* libPods-LxMusicMobile-LxMusicMobileTests.a in Frameworks */ = {isa = PBXBuildFile; fileRef = 19F6CBCC0A4E27FBF8BF4A61 /* libPods-LxMusicMobile-LxMusicMobileTests.a */; };
 		81AB9BB82411601600AC10FF /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */; };
+		588E189974F3A89EF99DDFF7 /* LXPlaybackActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BE29BEF8CB2692E343A4D73 /* LXPlaybackActivityAttributes.swift */; };
+		2D46CCBB5A6594FF98B6B253 /* LXLiveActivityController.swift in Sources */ = {isa = PBXBuildFile; fileRef = A67432F6873255ED197C3594 /* LXLiveActivityController.swift */; };
+		4BEF540E56CD114321897F2A /* LXPlaybackActivityAttributes.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4BE29BEF8CB2692E343A4D73 /* LXPlaybackActivityAttributes.swift */; };
+		63FF6ABB31C448D98D8307B8 /* LXPlaybackActivityWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48CF472613752A20D0EEAFE9 /* LXPlaybackActivityWidget.swift */; };
+		4E76FC836D5AFCF86BAD02C5 /* PlaybackActivity.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = B3C58091D7164BA1ACB8A21D /* PlaybackActivity.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -28,7 +33,26 @@
 			remoteGlobalIDString = 13B07F861A680F5B00A75B9A;
 			remoteInfo = LxMusicMobile;
 		};
+		DB0E17FC475785AEFBF3E225 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 83CBB9F71A601CBA00E9B192 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 5002CEC199056CA84499E88C;
+			remoteInfo = PlaybackActivity;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		4ED3C5B4A829242730E40130 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (4E76FC836D5AFCF86BAD02C5 /* PlaybackActivity.appex in Embed App Extensions */, );
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		00E356EE1AD99517003FC87E /* LxMusicMobileTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = LxMusicMobileTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -51,6 +75,11 @@
 		81AB9BB72411601600AC10FF /* LaunchScreen.storyboard */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = file.storyboard; name = LaunchScreen.storyboard; path = LxMusicMobile/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		89C6BE57DB24E9ADA2F236DE /* Pods-LxMusicMobile-LxMusicMobileTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-LxMusicMobile-LxMusicMobileTests.release.xcconfig"; path = "Target Support Files/Pods-LxMusicMobile-LxMusicMobileTests/Pods-LxMusicMobile-LxMusicMobileTests.release.xcconfig"; sourceTree = "<group>"; };
 		ED297162215061F000B7C4FE /* JavaScriptCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = JavaScriptCore.framework; path = System/Library/Frameworks/JavaScriptCore.framework; sourceTree = SDKROOT; };
+		4BE29BEF8CB2692E343A4D73 /* LXPlaybackActivityAttributes.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXPlaybackActivityAttributes.swift; sourceTree = "<group>"; };
+		A67432F6873255ED197C3594 /* LXLiveActivityController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LXLiveActivityController.swift; sourceTree = "<group>"; };
+		48CF472613752A20D0EEAFE9 /* LXPlaybackActivityWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = LXPlaybackActivityWidget.swift; path = Widget/LXPlaybackActivityWidget.swift; sourceTree = "<group>"; };
+		27374B71ABCB36EBB2154288 /* Widget Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; name = "Widget Info.plist"; path = Widget/Info.plist; sourceTree = "<group>"; };
+		B3C58091D7164BA1ACB8A21D /* PlaybackActivity.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = PlaybackActivity.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -70,6 +99,12 @@
 				22D0B002A0F340D5B1E6A003 /* JavaScriptCore.framework in Frameworks */,
 				0C80B921A6F3F58F76C31292 /* libPods-LxMusicMobile.a in Frameworks */,
 			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		293EC649971A587ED8385450 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
@@ -128,6 +163,7 @@
 		83CBB9F61A601CBA00E9B192 = {
 			isa = PBXGroup;
 			children = (
+				871F587F48C8C42E92BDE8FB /* PlaybackActivity */,
 				13B07FAE1A68108700A75B9A /* LxMusicMobile */,
 				832341AE1AAA6A7D00B99B32 /* Libraries */,
 				00E356EF1AD99517003FC87E /* LxMusicMobileTests */,
@@ -143,6 +179,7 @@
 		83CBBA001A601CBA00E9B192 /* Products */ = {
 			isa = PBXGroup;
 			children = (
+				B3C58091D7164BA1ACB8A21D /* PlaybackActivity.appex */,
 				13B07F961A680F5B00A75B9A /* LxMusicMobile.app */,
 				00E356EE1AD99517003FC87E /* LxMusicMobileTests.xctest */,
 			);
@@ -158,6 +195,17 @@
 				89C6BE57DB24E9ADA2F236DE /* Pods-LxMusicMobile-LxMusicMobileTests.release.xcconfig */,
 			);
 			path = Pods;
+			sourceTree = "<group>";
+		};
+		871F587F48C8C42E92BDE8FB /* PlaybackActivity */ = {
+			isa = PBXGroup;
+			children = (
+				4BE29BEF8CB2692E343A4D73 /* LXPlaybackActivityAttributes.swift */,
+				A67432F6873255ED197C3594 /* LXLiveActivityController.swift */,
+				48CF472613752A20D0EEAFE9 /* LXPlaybackActivityWidget.swift */,
+				27374B71ABCB36EBB2154288 /* Widget Info.plist */,
+			);
+			path = PlaybackActivity;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -195,15 +243,32 @@
 				00DD1BFF1BD5951E006B06BC /* Bundle React Native code and images */,
 				00EEFC60759A1932668264C0 /* [CP] Embed Pods Frameworks */,
 				E235C05ADACE081382539298 /* [CP] Copy Pods Resources */,
+				4ED3C5B4A829242730E40130 /* Embed App Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				C363C9C5C60E695EE5930E1D /* PBXTargetDependency */,
 			);
 			name = LxMusicMobile;
 			productName = LxMusicMobile;
 			productReference = 13B07F961A680F5B00A75B9A /* LxMusicMobile.app */;
 			productType = "com.apple.product-type.application";
+		};
+		5002CEC199056CA84499E88C /* PlaybackActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9127D60AB6CF453329DBD9A4 /* Build configuration list for PBXNativeTarget "PlaybackActivity" */;
+			buildPhases = (
+				92703669134F7A7955A46D86 /* Sources */,
+				293EC649971A587ED8385450 /* Frameworks */,
+				1CD52FA90C1964701F05B15C /* Resources */,
+			);
+			buildRules = ();
+			dependencies = ();
+			name = PlaybackActivity;
+			productName = PlaybackActivity;
+			productReference = B3C58091D7164BA1ACB8A21D /* PlaybackActivity.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -235,6 +300,7 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
+				5002CEC199056CA84499E88C /* PlaybackActivity */,
 				13B07F861A680F5B00A75B9A /* LxMusicMobile */,
 				00E356ED1AD99517003FC87E /* LxMusicMobileTests */,
 			);
@@ -258,6 +324,12 @@
 				11F1A0A6A0F340D5B1E6A001 /* icomoon.ttf in Resources */,
 				22D0B001A0F340D5B1E6A003 /* user-api-preload.js in Resources */,
 			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1CD52FA90C1964701F05B15C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = ();
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
@@ -407,7 +479,18 @@
 			buildActionMask = 2147483647;
 			files = (
 				13B07FBC1A68108700A75B9A /* AppDelegate.mm in Sources */,
+				588E189974F3A89EF99DDFF7 /* LXPlaybackActivityAttributes.swift in Sources */,
+				2D46CCBB5A6594FF98B6B253 /* LXLiveActivityController.swift in Sources */,
 				13B07FC11A68108700A75B9A /* main.m in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		92703669134F7A7955A46D86 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				4BEF540E56CD114321897F2A /* LXPlaybackActivityAttributes.swift in Sources */,
+				63FF6ABB31C448D98D8307B8 /* LXPlaybackActivityWidget.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -419,6 +502,7 @@
 			target = 13B07F861A680F5B00A75B9A /* LxMusicMobile */;
 			targetProxy = 00E356F41AD99517003FC87E /* PBXContainerItemProxy */;
 		};
+		C363C9C5C60E695EE5930E1D /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 5002CEC199056CA84499E88C /* PlaybackActivity */; targetProxy = DB0E17FC475785AEFBF3E225 /* PBXContainerItemProxy */; };
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
@@ -492,7 +576,11 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.LX-YMusic.shuhao;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(LX_APP_BUNDLE_IDENTIFIER)";
+				PRODUCT_MODULE_NAME = LxMusicMobile;
+				PROVISIONING_PROFILE_SPECIFIER = "$(LX_APP_PROVISIONING_PROFILE)";
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				SWIFT_OBJC_INTERFACE_HEADER_NAME = "LxMusicMobile-Swift.h";
 				PRODUCT_NAME = LxMusicMobile;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -518,7 +606,11 @@
 					"-ObjC",
 					"-lc++",
 				);
-				PRODUCT_BUNDLE_IDENTIFIER = com.LX-YMusic.shuhao;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(LX_APP_BUNDLE_IDENTIFIER)";
+				PRODUCT_MODULE_NAME = LxMusicMobile;
+				PROVISIONING_PROFILE_SPECIFIER = "$(LX_APP_PROVISIONING_PROFILE)";
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = YES;
+				SWIFT_OBJC_INTERFACE_HEADER_NAME = "LxMusicMobile-Swift.h";
 				PRODUCT_NAME = LxMusicMobile;
 				SWIFT_VERSION = 5.0;
 				VERSIONING_SYSTEM = "apple-generic";
@@ -528,6 +620,7 @@
 		83CBBA201A601CBA00E9B192 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				LX_APP_BUNDLE_IDENTIFIER = com.LX-YMusic.shuhao;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
@@ -600,6 +693,7 @@
 		83CBBA211A601CBA00E9B192 /* Release */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				LX_APP_BUNDLE_IDENTIFIER = com.LX-YMusic.shuhao;
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_CXX_LANGUAGE_STANDARD = "c++20";
@@ -662,6 +756,52 @@
 			};
 			name = Release;
 		};
+		3CDD2EF8D3892025E953C97C /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 74;
+				INFOPLIST_FILE = PlaybackActivity/Widget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+				MARKETING_VERSION = 1.8.2;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(LX_APP_BUNDLE_IDENTIFIER).PlaybackActivity";
+				PROVISIONING_PROFILE_SPECIFIER = "$(LX_ACTIVITY_PROVISIONING_PROFILE)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		ECC7DB0E206D2812D1F524FE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_EMBED_SWIFT_STANDARD_LIBRARIES = NO;
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 74;
+				INFOPLIST_FILE = PlaybackActivity/Widget/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.2;
+				LD_RUNPATH_SEARCH_PATHS = ("$(inherited)", "@executable_path/Frameworks", "@executable_path/../../Frameworks", );
+				MARKETING_VERSION = 1.8.2;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(LX_APP_BUNDLE_IDENTIFIER).PlaybackActivity";
+				PROVISIONING_PROFILE_SPECIFIER = "$(LX_ACTIVITY_PROVISIONING_PROFILE)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -689,6 +829,12 @@
 				83CBBA201A601CBA00E9B192 /* Debug */,
 				83CBBA211A601CBA00E9B192 /* Release */,
 			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9127D60AB6CF453329DBD9A4 /* Build configuration list for PBXNativeTarget "PlaybackActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (3CDD2EF8D3892025E953C97C /* Debug */, ECC7DB0E206D2812D1F524FE /* Release */, );
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};

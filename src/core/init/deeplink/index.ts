@@ -1,4 +1,5 @@
-import { Linking } from 'react-native'
+import { AppState, Linking } from 'react-native'
+import { consumePlaybackActivityURL } from '@/utils/nativeModules/playbackActivity'
 import { errorDialog } from './utils'
 import { handleMusicAction } from './musicAction'
 import { handlePlayerAction, type PlayerAction } from './playerAction'
@@ -9,7 +10,7 @@ import { setPendingAction } from '@/core/pendingAction'
 import { extname, stat } from '@/utils/fs'
 import { handleFileMusicAction, handleFileJSAction, handleFileLXMCAction } from './fileAction'
 
-const handleLinkAction = async (link: string) => {
+const handleLinkAction = async(link: string) => {
   // console.log(link)
   const [url, hash] = link.split('#')
   const [type, action, ...paths] = url.replace('lxmusic://', '').split('/')
@@ -76,7 +77,7 @@ const handleLinkAction = async (link: string) => {
   }
 }
 
-const handleFileAction = async (link: string) => {
+const handleFileAction = async(link: string) => {
   const file = await stat(link)
   // console.log(file)
   switch (extname(file.name)) {
@@ -103,7 +104,8 @@ const handleFileAction = async (link: string) => {
 // const handleHttpAction = async(link: string) => {
 // }
 
-const runLinkAction = async (link: string) => {
+const runLinkAction = async(link: string) => {
+  if (/^lxymusic:\/\/player\/open(?:[?#].*)?$/i.test(link)) link = 'lxmusic://player/open'
   if (link.startsWith('lxmusic://')) {
     try {
       await handleLinkAction(link)
@@ -129,13 +131,28 @@ const runLinkAction = async (link: string) => {
   // }
 }
 
-export const initDeeplink = async () => {
+const consumePendingPlaybackLink = async() => {
+  try {
+    const pending = await consumePlaybackActivityURL()
+    if (pending) await runLinkAction(pending)
+  } catch (error) {
+    console.warn('[Playback activity] Pending URL failed:', error)
+  }
+}
+
+let initialized = false
+export const initDeeplink = async() => {
+  if (initialized) return
+  initialized = true
   Linking.addEventListener('url', ({ url }) => {
-    void runLinkAction(url)
-    console.log('deeplink', url)
+    // Clear the native fallback before handling this event. If JS missed a URL
+    // during launch, the same fallback is consumed below or on foregrounding.
+    void consumePendingPlaybackLink().then(async() => runLinkAction(url))
   })
+  AppState.addEventListener('change', (state) => {
+    if (state == 'active') void consumePendingPlaybackLink()
+  })
+  await consumePendingPlaybackLink()
   const initialUrl = await Linking.getInitialURL()
-  if (initialUrl == null) return
-  console.log('deeplink', initialUrl)
-  void runLinkAction(initialUrl)
+  if (initialUrl != null) await runLinkAction(initialUrl)
 }

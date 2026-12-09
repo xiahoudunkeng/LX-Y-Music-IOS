@@ -1,5 +1,6 @@
 import TrackPlayer from 'react-native-track-player'
 import { Platform } from 'react-native'
+import { withPlaybackActivityTransition } from '@/utils/nativeModules/playbackActivity'
 import { toast } from '@/utils/tools'
 import {
   getNativeFlacTrackId,
@@ -20,7 +21,7 @@ const resolveShouldAutoStart = (currentTrackIndex: number | null) => {
   return false
 }
 
-export const loadPlaybackResource = async({
+const loadResource = async({
   musicInfo,
   url,
   time,
@@ -83,3 +84,5 @@ export const loadPlaybackResource = async({
   })
 }
 
+
+export const loadPlaybackResource = async(options: Parameters<typeof loadResource>[0]) => withPlaybackActivityTransition(async() => loadResource(options))
